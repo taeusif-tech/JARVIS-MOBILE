@@ -1,1 +1,114 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<link rel="manifest" href="./manifest.json">
+<title>JARVIS Mobile</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:25px 16px;background:#050b18;
+color:#d9f5ff;font-family:Arial,sans-serif;text-align:center;
+}
+h1{letter-spacing:7px;color:#38dfff}
+.sub{color:#6c9caf;letter-spacing:3px}
+.circle{
+width:205px;height:205px;border:2px solid #16cfff;
+border-radius:50%;margin:55px auto 25px;
+display:grid;place-items:center;
+box-shadow:0 0 25px #087baf,inset 0 0 30px #087baf;
+}
+.core{
+width:125px;height:125px;border:2px solid #54dfff;
+border-radius:50%;display:grid;place-items:center;
+font-size:35px;color:#50dfff;
+}
+#status{color:#50dfff;margin:20px}
+#chat{
+max-width:500px;margin:auto;text-align:left;
+min-height:100px;padding:15px;
+border:1px solid #14516b;border-radius:12px;
+}
+input{
+width:70%;padding:14px;background:#101f30;
+color:white;border:1px solid #1686ad;border-radius:9px;
+}
+button{
+padding:13px;margin:6px;background:#073c58;
+color:#6be7ff;border:1px solid #19bce9;border-radius:9px;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<div class="sub">PERSONAL AI ASSISTANT</div>
+<div class="circle"><div class="core">J</div></div>
+<div id="status">SYSTEM ONLINE</div>
+<div id="chat">
+<p>JARVIS: Hello! Systems initialized.</p>
+</div>
+<br>
+<input id="message" placeholder="Talk to JARVIS...">
+<button onclick="sendMessage()">SEND</button>
+<br>
+<button onclick="listen()">🎙 SPEAK</button>
+<button onclick="speak('Hello! How can I help you?')">🔊 TEST VOICE</button>
+
+<script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+
+function addMessage(who,text){
+const p=document.createElement("p");
+p.textContent=who+": "+text;
+chat.appendChild(p);
+}
+
+function speak(text){
+const speech=new SpeechSynthesisUtterance(text);
+speech.lang="en-IN";
+speechSynthesis.speak(speech);
+}
+
+function sendMessage(){
+const input=document.getElementById("message");
+const text=input.value.trim();
+if(!text)return;
+addMessage("YOU",text);
+input.value="";
+addMessage("JARVIS","Message received. AI connection coming soon!");
+speak("Message received");
+}
+
+function listen(){
+const Speech=window.SpeechRecognition||
+window.webkitSpeechRecognition;
+if(!Speech){
+statusText.textContent="VOICE INPUT NOT SUPPORTED";
+return;
+}
+const recognition=new Speech();
+recognition.lang="en-IN";
+recognition.onstart=()=>statusText.textContent="LISTENING...";
+recognition.onresult=e=>{
+document.getElementById("message").value=
+e.results[0][0].transcript;
+statusText.textContent="VOICE RECEIVED";
+};
+recognition.start();
+}
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./sw.js");
+});
+}
+</script>
+</body>
+</html>
+
